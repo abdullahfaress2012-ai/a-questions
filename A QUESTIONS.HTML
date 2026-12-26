@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A QUESTIONS</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #050812;
+    color: white;
+}
+
+header {
+    background: #090f20;
+    padding: 22px;
+    text-align: center;
+    border-bottom: 2px solid #00aaff;
+}
+
+.logo {
+    font-size: 32px;
+    font-weight: bold;
+    color: #00aaff;
+    letter-spacing: 3px;
+}
+
+.container {
+    max-width: 950px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.card {
+    background: #101a30;
+    border: 1px solid #243653;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+h1, h2 {
+    text-align: center;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    border-radius: 9px;
+    border: none;
+    background: #080e1c;
+    color: white;
+    margin: 12px 0;
+    font-size: 17px;
+}
+
+button {
+    background: #008ed6;
+    color: white;
+    border: none;
+    padding: 13px 23px;
+    border-radius: 9px;
+    font-size: 17px;
+    cursor: pointer;
+    margin: 5px;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #00b7ff;
+    transform: scale(1.03);
+}
+
+.category {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 15px;
+}
+
+.category button {
+    background: #0c1930;
+    border: 1px solid #008ed6;
+    padding: 25px 10px;
+    font-size: 20px;
+}
+
+.category button:hover {
+    background: #006ca8;
+}
+
+.hidden {
+    display: none;
+}
+
+#question {
+    font-size: 25px;
+    text-align: center;
+    line-height: 1.8;
+    margin: 30px 0;
+}
+
+.answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.answers button {
+    min-height: 65px;
+    background: #182945;
+    border: 1px solid #315078;
+}
+
+#timer {
+    text-align: center;
+    color: #00b7ff;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+#score {
+    text-align: center;
+    color: #00dba5;
+    font-size: 22px;
+}
+
+footer {
+    text-align: center;
+    color: #71819b;
+    padding: 25px;
+}
+
+@media(max-width:500px) {
+    .answers {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">A QUESTIONS</div>
+    <p>THE ULTIMATE QUIZ CHALLENGE</p>
+</header>
+
+<div class="container">
+
+<section id="login" class="card">
+    <h1>مرحباً بك في A QUESTIONS</h1>
+    <p style="text-align:center">استعد لاختبار معلوماتك!</p>
+    <input id="player" placeholder="اكتب اسم اللاعب">
+    <button onclick="login()" style="width:100%">دخول اللعبة</button>
+</section>
+
+<section id="home" class="hidden">
+    <div class="card">
+        <h2>أهلاً <span id="username"></span> 👋</h2>
+        <p style="text-align:center">اختر مجال التحدي</p>
+        <div class="category">
+            <button onclick="start('رياضة')">⚽ الرياضة</button>
+            <button onclick="start('إعلام')">📺 الإعلام</button>
+            <button onclick="start('تاريخ')">🏛️ التاريخ</button>
+            <button onclick="start('عملات')">💰 العملات</button>
+            <button onclick="start('علوم')">🔬 العلوم</button>
+            <button onclick="start('جغرافيا')">🌍 الجغرافيا</button>
+            <button onclick="start('ثقافة')">🧠 ثقافة عامة</button>
+            <button onclick="start('كويت')">🇰🇼 الكويت</button>
+        </div>
+    </div>
+</section>
+
+<section id="game" class="hidden card">
+    <h2 id="categoryTitle"></h2>
+    <div id="timer">20</div>
+    <div id="question"></div>
+    <div class="answers" id="answers"></div>
+    <p id="feedback" style="text-align:center;font-size:20px"></p>
+    <div id="score">النقاط: 0</div>
+    <div style="text-align:center">
+        <button id="next" class="hidden" onclick="nextQuestion()">السؤال التالي ←</button>
+        <button onclick="goHome()">القائمة الرئيسية</button>
+    </div>
+</section>
+
+<section id="result" class="hidden card">
+    <h1>🏆 انتهت المسابقة!</h1>
+    <h2 id="finalScore"></h2>
+    <p id="resultMessage" style="text-align:center"></p>
+    <button onclick="goHome()" style="width:100%">العب مرة أخرى</button>
+</section>
+
+</div>
+
+<footer>
+    A QUESTIONS © 2026 | QUIZ PLATFORM
+</footer>
+
+<script>
+
+const database = {
+
+"رياضة": [
+["من فاز بكأس العالم 2022؟",["الأرجنتين","فرنسا","البرازيل","ألمانيا"],0],
+["ما النادي الملقب بالملكي؟",["برشلونة","ريال مدريد","ليفربول","ميلان"],1],
+["كم عدد لاعبي فريق كرة القدم داخل الملعب؟",["10","12","11","9"],2],
+["من هو لاعب منتخب البرتغال الشهير؟",["ميسي","رونالدو","مبابي","زيدان"],1],
+["ما عاصمة كرة القدم الإنجليزية؟",["لندن","مدريد","روما","باريس"],0]
+],
+
+"إعلام": [
+["ما اسم منصة الفيديو الشهيرة؟",["يوتيوب","إكس","سناب","تيليجرام"],0],
+["ما اسم منصة التواصل المعروفة سابقاً بتويتر؟",["فيسبوك","X","إنستغرام","تيك توك"],1],
+["ما الجهاز المستخدم للتصوير؟",["كاميرا","طابعة","ماسح","سماعة"],0]
+],
+
+"تاريخ": [
+["في أي دولة توجد الأهرامات؟",["العراق","مصر","الأردن","الكويت"],1],
+["من بنى الأهرامات؟",["المصريون القدماء","الرومان","الإغريق","الفرس"],0],
+["ما عاصمة الدولة العباسية؟",["دمشق","القاهرة","بغداد","مكة"],2]
+],
+
+"عملات": [
+["ما عملة الكويت؟",["الريال","الدينار الكويتي","الدرهم","الجنيه"],1],
+["ما عملة اليابان؟",["اليورو","الين","الدولار","الروبية"],1],
+["ما عملة المملكة المتحدة؟",["اليورو","الجنيه الإسترليني","الفرنك","الدولار"],1]
+],
+
+"علوم": [
+["ما الكوكب الأحمر؟",["الأرض","المريخ","الزهرة","زحل"],1],
+["ما الغاز الذي نتنفسه؟",["الأكسجين","الهيليوم","الهيدروجين","النيتروجين"],0],
+["كم عدد الكواكب في المجموعة الشمسية؟",["7","8","9","10"],1]
+],
+
+"جغرافيا": [
+["ما عاصمة السعودية؟",["جدة","الرياض","مكة","الدمام"],1],
+["ما أكبر قارة في العالم؟",["أفريقيا","أوروبا","آسيا","أستراليا"],2],
+["ما عاصمة فرنسا؟",["روما","باريس","مدريد","برلين"],1]
+],
+
+"ثقافة": [
+["كم عدد أيام السنة العادية؟",["360","365","366","300"],1],
+["ما اللغة الرسمية في البرازيل؟",["الإسبانية","البرتغالية","الإنجليزية","الفرنسية"],1],
+["كم عدد ألوان قوس قزح؟",["5","6","7","8"],2]
+],
+
+"كويت": [
+["ما عاصمة دولة الكويت؟",["حولي","الجهراء","الكويت","الأحمدي"],2],
+["ما اسم العملة الكويتية؟",["الدرهم","الدينار","الريال","الجنيه"],1],
+["ما اسم البرج الشهير في الكويت؟",["برج إيفل","أبراج الكويت","برج خليفة","برج بيزا"],1]
+]
+
+};
+
+let questions = [];
+let index = 0;
+let score = 0;
+let timer;
+let timeLeft = 20;
+let answered = false;
+
+function show(id) {
+    document.querySelectorAll('.container section').forEach(s => {
+        s.classList.add('hidden');
+    });
+    document.getElementById(id).classList.remove('hidden');
+}
+
+function login() {
+    let name = document.getElementById('player').value.trim();
+
+    if(!name) {
+        alert("اكتب اسم اللاعب أولاً");
+        return;
+    }
+
+    document.getElementById('username').textContent = name;
+    show('home');
+}
+
+function start(category) {
+    questions = [...database[category]];
+    index = 0;
+    score = 0;
+
+    document.getElementById('categoryTitle').textContent = category;
+    show('game');
+    loadQuestion();
+}
+
+function loadQuestion() {
+
+    clearInterval(timer);
+    answered = false;
+    timeLeft = 20;
+
+    let q = questions[index];
+
+    document.getElementById('question').textContent = q[0];
+    document.getElementById('feedback').textContent = "";
+    document.getElementById('next').classList.add('hidden');
+    document.getElementById('score').textContent = "النقاط: " + score;
+
+    let area = document.getElementById('answers');
+    area.innerHTML = "";
+
+    q[1].forEach((answer,i) => {
+        let btn = document.createElement('button');
+        btn.textContent = answer;
+        btn.onclick = () => check(i,btn);
+        area.appendChild(btn);
+    });
+
+    updateTimer();
+
+    timer = setInterval(() => {
+        timeLeft--;
+        updateTimer();
+
+        if(timeLeft <= 0) {
+            clearInterval(timer);
+            check(-1);
+        }
+    },1000);
+}
+
+function updateTimer() {
+    document.getElementById('timer').textContent = timeLeft;
+}
+
+function check(choice,btn) {
+
+    if(answered) return;
+
+    answered = true;
+    clearInterval(timer);
+
+    let correct = questions[index][2];
+    let buttons = document.querySelectorAll('#answers button');
+
+    buttons.forEach((b,i) => {
+        b.disabled = true;
+
+        if(i === correct) {
+            b.style.background = "#087c50";
+        }
+    });
+
+    if(choice === correct) {
+        score += 100;
+        document.getElementById('feedback').textContent = "إجابة صحيحة! +100 نقطة 🎉";
+    } else {
+        document.getElementById('feedback').textContent =
+        choice === -1 ? "انتهى الوقت!" : "إجابة غير صحيحة!";
+    }
+
+    document.getElementById('score').textContent = "النقاط: " + score;
+
+    let next = document.getElementById('next');
+    next.textContent = index === questions.length-1 ? "عرض النتيجة 🏆" : "السؤال التالي ←";
+    next.classList.remove('hidden');
+}
+
+function nextQuestion() {
+
+    index++;
+
+    if(index >= questions.length) {
+        clearInterval(timer);
+        document.getElementById('finalScore').textContent =
+        score + " نقطة من " + (questions.length * 100);
+
+        document.getElementById('resultMessage').textContent =
+        score === questions.length * 100 ?
+        "ممتاز! جميع إجاباتك صحيحة!" :
+        "أحسنت! حاول مرة أخرى لتحقق نتيجة أفضل.";
+
+        show('result');
+    } else {
+        loadQuestion();
+    }
+}
+
+function goHome() {
+    clearInterval(timer);
+    show('home');
+}
+
+</script>
+</body>
+</html>
